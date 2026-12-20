@@ -1,0 +1,287 @@
+# ==============================================================
+#  Noctalia 5.8 — Rice macOS Sequoia Dark • Colloid Nord • PT-BR
+#  Validar: noctalia config validate
+#  Mudanças feitas pela interface vão para ~/.local/state/noctalia/settings.toml
+#  (que tem prioridade sobre este arquivo).
+# ==============================================================
+
+[shell]
+lang = "pt-BR"
+font_family = "Inter"
+setup_wizard_enabled = false
+telemetry_enabled = false
+polkit_agent = true                 # agente polkit embutido (janela de senha)
+time_format = "{:%H:%M}"
+date_format = "%~A, %d de %~B"
+corner_radius_scale = 1.0
+popup_shadows = true
+show_close_buttons = true
+settings_window_translucent = true
+app_icon_source = "desktop"
+
+    [shell.animation]
+    enabled = true
+    speed = 1.0
+
+    [shell.shadow]
+    alpha = 0.34
+    direction = "down"
+
+    # Painéis flutuantes: Central de Controle no canto superior direito, Spotlight central
+    [shell.panel]
+    transparency_mode = "glass"
+    borders = true
+    border_color = "outline_variant"
+    border_width = 1.0
+    shadow = true
+    floating_offset = 8
+    control_center_placement = "floating"
+    control_center_position = "top_right"
+    launcher_placement = "floating"
+    launcher_position = "center"
+    wallpaper_placement = "floating"
+    wallpaper_position = "center"
+    session_placement = "floating"
+    session_position = "center"
+    clipboard_placement = "floating"
+    clipboard_position = "center"
+
+    # Spotlight (SUPER+D): layout "simple" = caixa de busca fixa de 560 px
+    [shell.launcher]
+    layout = "simple"
+    categories = false
+    compact = true
+    show_icons = true
+    default_view = "pinned"
+    sort_by_usage = true
+    track_usage = true
+    pinned = ["org.gnome.Nautilus", "kitty", "firefox", "dev.noctalia.Noctalia", "com.discordapp.Discord", "com.spotify.Client"]
+
+    # Alt+Tab: miniaturas (screencopy) com ícone do app sobre cada card
+    [shell.window_switcher]
+    style = "carousel"
+    mru = true
+    show_app_icon = true
+    show_caption = true
+    show_count = false
+    show_all_outputs = true
+    current_workspace_only = false
+
+[theme]
+source = "custom"
+custom_palette = "ColloidNordDark"
+mode = "dark"
+sync_color_scheme = true
+terminal_colors = "palette"
+
+    # Não deixa o Noctalia sobrescrever GTK/Qt/Kitty (mantém Colloid)
+    [theme.templates]
+    enable_builtin_templates = false
+    enable_community_templates = false
+
+# ------------------------------------------------------------
+#  Barra superior (Menu Bar) — vidro fosco, 30 px, largura total
+# ------------------------------------------------------------
+[bar]
+order = ["default"]
+
+    # Barra do Noctalia DESATIVADA: a Menu Bar estilo Mac é o shell Quickshell em
+    # ~/.config/rice-macos/shell (menus Arquivo/Editar/..., Central de Controle, Alt+Tab).
+    # Para voltar à barra do Noctalia: enabled = true e remova o "qs" do autostart.lua.
+    [bar.default]
+    enabled = false
+    position = "top"
+    thickness = 30
+    background_opacity = 0.56
+    compositor_blur = true
+    radius = 0
+    radius_top_left = 0
+    radius_top_right = 0
+    radius_bottom_left = 0
+    radius_bottom_right = 0
+    concave_edge_corners = false
+    margin_edge = 0
+    margin_ends = 0
+    padding = 12
+    widget_spacing = 4
+    border = "outline_variant"
+    border_width = 0.0
+    shadow = false
+    capsule = false
+    font_weight = 500
+    hover_highlight = true
+    show_tooltip = true
+    reserve_space = true
+    layer = "top"
+    start  = ["maca", "janela-ativa"]
+    center = ["espacos"]
+    end    = ["tray", "network", "bluetooth", "volume", "battery", "busca", "control-center", "relogio"]
+
+[widget.maca]
+type = "launcher"
+glyph = "brand-apple-filled"
+
+    [widget.maca.actions]
+    left = "panel-toggle launcher"
+    right = "panel-toggle session"
+
+[widget.janela-ativa]
+type = "active_window"
+font_weight = 700
+icon_size = 14.0
+min_length = 40.0
+max_length = 360.0
+title_scroll = "none"
+
+[widget.espacos]
+type = "workspaces"
+style = "focus_hint"
+hide_when_empty = false
+focused_output_only = true
+
+[widget.busca]
+type = "custom_button"
+glyph = "search"
+tooltip = "Spotlight (Super+D)"
+
+    [widget.busca.actions]
+    left = "panel-toggle launcher"
+
+[widget.relogio]
+type = "clock"
+format = "%~a %d %~b  %H:%M"
+tooltip_format = "%~A, %d de %~B de %Y"
+font_weight = 600
+
+    [widget.relogio.actions]
+    left = "panel-toggle control-center calendar"
+
+[widget.network]
+type = "network"
+show_label = false
+
+[widget.volume]
+type = "volume"
+show_label = false
+
+[widget.bluetooth]
+type = "bluetooth"
+show_label = false
+
+# ------------------------------------------------------------
+#  Central de Controle
+# ------------------------------------------------------------
+[control_center]
+width = 620
+sidebar = "compact"
+sidebar_section = "compact"
+show_shortcut_labels = true
+show_session_button = true
+
+    [control_center.media]
+    show_visualizer = false
+
+    [[control_center.shortcuts]]
+    type = "wifi"
+
+    [[control_center.shortcuts]]
+    type = "bluetooth"
+
+    [[control_center.shortcuts]]
+    type = "notification"
+
+    [[control_center.shortcuts]]
+    type = "nightlight"
+
+# ------------------------------------------------------------
+#  Dock inferior flutuante
+# ------------------------------------------------------------
+[dock]
+enabled = true
+position = "bottom"
+icon_size = 34
+item_spacing = 6
+main_axis_padding = 8
+cross_axis_padding = 2
+margin_edge = 8
+margin_ends = 0
+radius = 16
+radius_top_left = 16
+radius_top_right = 16
+radius_bottom_left = 16
+radius_bottom_right = 16
+concave_edge_corners = false
+background_opacity = 0.58
+compositor_blur = true
+border = "outline_variant"
+border_width = 1.0
+shadow = true
+show_dots = true
+show_running = true
+show_instance_count = false
+magnification = true
+magnification_scale = 1.25
+active_scale = 1.0
+inactive_scale = 1.0
+active_opacity = 1.0
+inactive_opacity = 1.0
+launcher_position = "none"
+reserve_space = true
+auto_hide = false
+pinned = ["org.gnome.Nautilus", "kitty", "firefox", "com.discordapp.Discord", "com.spotify.Client", "org.gnome.Settings", "lixeira"]
+
+# ------------------------------------------------------------
+#  Notificações / OSD
+# ------------------------------------------------------------
+[notification]
+position = "top_right"
+background_opacity = 0.78
+offset_y = 8
+width = 360
+
+[osd]
+position = "bottom_center"
+background_opacity = 0.78
+
+# ------------------------------------------------------------
+#  Brilho (monitores externos via DDC/CI)
+# ------------------------------------------------------------
+[brightness]
+enable_ddcutil = true
+sync_all_monitors = true
+
+# ------------------------------------------------------------
+#  Papel de parede (engine do Noctalia, substitui swww/waypaper)
+# ------------------------------------------------------------
+[wallpaper]
+enabled = true
+directory = "~/Imagens/Papéis de Parede"
+fill_mode = "crop"
+transition = ["fade", "zoom"]
+transition_duration = 900.0
+transition_on_startup = false
+
+    [wallpaper.default]
+    path = "~/Imagens/Papéis de Parede/Paisagens/sequoia-noite.png"
+
+    [wallpaper.automation]
+    enabled = false
+    recursive = true
+    order = "random"
+    interval_seconds = 1800
+
+[weather]
+enabled = true
+unit = "metric"
+
+[location]
+auto_locate = true
+
+[lockscreen]
+enabled = true
+blurred_desktop = true
+transition = ["fade"]
+
+[audio]
+enable_volume_sounds = false
+enable_sounds = true

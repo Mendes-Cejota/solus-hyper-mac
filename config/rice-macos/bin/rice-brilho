@@ -1,0 +1,11 @@
+#!/bin/bash
+# Brilho dos monitores externos via DDC/CI. Uso: rice-brilho get | set <0-100>
+CACHE="${XDG_RUNTIME_DIR:-/tmp}/rice-ddc-bus"
+[ -s "$CACHE" ] || ddcutil detect --terse 2>/dev/null | sed -n 's#.*I2C bus:.*/dev/i2c-\([0-9]*\).*#\1#p' > "$CACHE"
+case "$1" in
+  get) b="$(head -1 "$CACHE")"; [ -n "$b" ] || { echo 50; exit; }
+       ddcutil --bus "$b" getvcp 10 --brief 2>/dev/null | awk '/^VCP/ {print $4; f=1} END {if(!f) print 50}' ;;
+  set) v="$2"; while read -r b; do [ -n "$b" ] || continue
+         ddcutil --bus "$b" --noverify --sleep-multiplier 0.3 setvcp 10 "$v" >/dev/null 2>&1 &
+       done < "$CACHE"; wait ;;
+esac

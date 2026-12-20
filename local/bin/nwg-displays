@@ -1,0 +1,9 @@
+#!/bin/bash
+# rice-macos: nwg-displays SEMPRE grava em ~/.config/hypr/nwg/ (monitors.conf + monitors.lua).
+# O ~/.config/hypr/monitors.lua do rice carrega nwg/monitors.lua no fim, se existir.
+# Assim o nwg-displays nunca sobrescreve monitors.lua (regras das mesas) do rice.
+# (sem argumentos ele gravaria em ~/.config/hypr/monitors.lua — por isso este wrapper)
+D="$HOME/.config/hypr/nwg"; mkdir -p "$D"
+export NWG_DISPLAYS_HYPR_DIR="$D"   # patch: o nwg-displays cria/lê seus .conf aqui, não em ~/.config/hypr
+
+exec "$HOME/.local/bin/.nwg-displays-real" -m "$D/monitors.conf" -w "$D/workspaces.conf" -n 9 "$@"

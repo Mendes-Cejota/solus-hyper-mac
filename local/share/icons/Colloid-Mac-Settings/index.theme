@@ -1,0 +1,17 @@
+[Icon Theme]
+Name=Colloid-Mac-Settings
+Comment=rice-macos: ícones coloridos estilo Ajustes do macOS só para a barra lateral do gnome-control-center (o resto vem do Colloid-Nord-Dark)
+Inherits=Colloid-Nord-Dark,hicolor
+Hidden=true
+Directories=mac/26,mac/26@2x
+
+[mac/26]
+Size=26
+Type=Fixed
+Context=Applications
+
+[mac/26@2x]
+Size=26
+Scale=2
+Type=Fixed
+Context=Applications

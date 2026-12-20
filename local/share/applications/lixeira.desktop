@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lixeira
+Comment=Abrir a Lixeira
+Exec=nautilus --new-window trash:///
+Icon=user-trash-full
+Terminal=false
+Categories=Utility;
+StartupWMClass=lixeira

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Aplica um papel de parede em TODOS os monitores no 1º login, se nenhum estiver definido.
+WP="$HOME/Imagens/Papéis de Parede/Paisagens/sequoia-noite.png"
+for _ in $(seq 1 40); do
+    noctalia msg status >/dev/null 2>&1 && break
+    sleep 0.5
+done
+cur="$(noctalia msg wallpaper-get 2>/dev/null)"
+if [ -z "$cur" ] || [ ! -f "${cur/#\~/$HOME}" ]; then
+    noctalia msg wallpaper-set "$WP"
+fi

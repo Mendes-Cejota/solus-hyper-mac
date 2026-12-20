@@ -1,0 +1,82 @@
+#!/bin/bash
+# Espelhamento de telas (Hyprland 0.55.4, config Lua).
+#   rice-espelhar-telas [alternar|ligar|desligar|status]
+# Ligar   : HDMI-A-1 passa a espelhar o DP-2.
+# Desligar: `hyprctl reload` (relê monitors.lua = layout original, sem espelho), depois
+#           mesa 7 → HDMI-A-1 e mesas 1–6, 8–9 → DP-2, e confere o resultado.
+# Estado  : arquivo $XDG_RUNTIME_DIR/rice-espelhado ("1"/"0"), sempre sincronizado com o
+#           estado REAL lido de `hyprctl monitors all -j` (mirrorOf do HDMI-A-1).
+# Obs.: hl.monitor() sem "mirror" NÃO desfaz um espelho ativo — por isso o reload.
+STATE="${XDG_RUNTIME_DIR:-/tmp}/rice-espelhado"
+LOGF="${XDG_RUNTIME_DIR:-/tmp}/rice-espelhar.log"
+SECUNDARIO="HDMI-A-1"; PRINCIPAL="DP-2"
+MODO_SECUNDARIO="1920x1080@75"; POS_SECUNDARIO="0x0"; LAYOUT_EXATO=1
+# Outras máquinas: o instalador grava os nomes reais dos monitores aqui
+# shellcheck source=/dev/null
+[ -f "$HOME/.config/rice-macos/monitores.conf" ] && . "$HOME/.config/rice-macos/monitores.conf"
+# Um monitor só: não há o que espelhar
+if [ -z "$SECUNDARIO" ]; then [ "${1:-}" = status ] && echo 0; exit 0; fi
+
+espelhado() {   # 0 (verdadeiro) se o HDMI-A-1 está espelhando
+    hyprctl monitors all -j 2>/dev/null | python3 -I -c "
+import json,sys
+ms=json.load(sys.stdin)
+m=[x for x in ms if x['name']=='$SECUNDARIO']
+sys.exit(0 if m and str(m[0].get('mirrorOf','none')) not in ('none','','-1') else 1)"
+}
+salvar() { if espelhado; then echo 1 > "$STATE"; else echo 0 > "$STATE"; fi; }
+avisar() { noctalia msg notification-show "Telas" "$1" >/dev/null 2>&1 & }
+
+layout_ok() {   # confere o layout original exato (se o app Telas salvou outro layout, só confere que os 2 monitores existem)
+    if [ -s "$HOME/.config/hypr/nwg/monitors.lua" ] || [ "$LAYOUT_EXATO" != 1 ]; then
+        hyprctl monitors -j | python3 -I -c "import json,sys; n={m['name'] for m in json.load(sys.stdin)}; sys.exit(0 if {'$SECUNDARIO','$PRINCIPAL'}<=n else 1)"
+        return
+    fi
+    hyprctl monitors -j | python3 -I -c "
+import json,sys
+ms={m['name']:m for m in json.load(sys.stdin)}
+ok = ('$SECUNDARIO' in ms and '$PRINCIPAL' in ms
+  and (ms['$SECUNDARIO']['x'],ms['$SECUNDARIO']['y'],ms['$SECUNDARIO']['width'],ms['$SECUNDARIO']['height'],round(ms['$SECUNDARIO']['refreshRate']))==(0,0,1920,1080,75)
+  and (ms['$PRINCIPAL']['x'],ms['$PRINCIPAL']['y'],ms['$PRINCIPAL']['width'],ms['$PRINCIPAL']['height'],round(ms['$PRINCIPAL']['refreshRate']))==(1920,0,1920,1080,165))
+sys.exit(0 if ok else 1)"
+}
+
+devolver_mesas() {
+    local ws mon
+    for ws in $(hyprctl workspaces -j | python3 -I -c "import json,sys; print(*[w['id'] for w in json.load(sys.stdin) if w['id']>0])"); do
+        if [ "$ws" = 7 ]; then mon="$SECUNDARIO"; else mon="$PRINCIPAL"; fi
+        hyprctl dispatch "hl.dsp.workspace.move({ workspace = $ws, monitor = \"$mon\" })" >/dev/null
+    done
+    # mesa 7 visível no HDMI-A-1
+    local foco; foco="$(hyprctl activeworkspace -j | python3 -I -c "import json,sys; print(json.load(sys.stdin)['id'])")"
+    hyprctl dispatch 'hl.dsp.focus({ workspace = 7 })' >/dev/null
+    [ "$foco" != 7 ] && hyprctl dispatch "hl.dsp.focus({ workspace = $foco })" >/dev/null
+}
+
+ligar() {
+    hyprctl eval "hl.monitor({ output = \"$SECUNDARIO\", mode = \"$MODO_SECUNDARIO\", position = \"$POS_SECUNDARIO\", scale = 1, mirror = \"$PRINCIPAL\" })" >/dev/null
+    sleep 1
+    salvar
+    if espelhado; then avisar "Espelhando o $PRINCIPAL no $SECUNDARIO"; else avisar "Não foi possível espelhar"; fi
+}
+
+desligar() {
+    local _
+    for _ in 1 2 3; do
+        hyprctl reload >/dev/null
+        sleep 1.5
+        espelhado || break
+    done
+    devolver_mesas
+    sleep 0.5
+    salvar
+    if ! espelhado && layout_ok; then avisar "Espelhamento desativado"
+    else avisar "Atenção: o layout das telas não voltou ao normal"; echo "$(date '+%F %T') falha ao desligar" >> "$LOGF"; fi
+}
+
+case "${1:-alternar}" in
+    ligar)    ligar ;;
+    desligar) desligar ;;
+    status)   salvar; cat "$STATE" ;;
+    alternar|*) if espelhado; then desligar; else ligar; fi ;;
+esac

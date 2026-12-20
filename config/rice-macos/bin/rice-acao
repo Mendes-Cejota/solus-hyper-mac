@@ -1,0 +1,68 @@
+#!/bin/bash
+# Ações dos menus da barra / Central de Controle (rice macOS). Uso: rice-acao <ação> [arg]
+D() { hyprctl dispatch "$1" >/dev/null; }          # dispatcher Lua do Hyprland 0.55
+ativa() { hyprctl activewindow -j 2>/dev/null; }
+campo() { python3 -I -c "import json,sys
+try: d=json.load(sys.stdin)
+except Exception: d={}
+v=d.get('$1','')
+print(str(v).lower() if isinstance(v,bool) else v)"; }
+tecla() { sleep 0.25; wtype "$@"; }               # espera o menu fechar e o foco voltar ao app
+# Em terminais, copiar/colar/recortar usam Ctrl+Shift (Ctrl+C interromperia o programa)
+term() { case "$(ativa | campo class)" in kitty|foot|Alacritty|alacritty|org.wezfurlong.wezterm|com.mitchellh.ghostty|org.gnome.Console|org.gnome.Ptyxis|*terminal*|*Terminal*) return 0 ;; esac; return 1; }
+ctl() { if term; then tecla -M ctrl -M shift "$1" -m shift -m ctrl; else tecla -M ctrl "$1" -m ctrl; fi; }
+dir() { xdg-user-dir "$1" 2>/dev/null || echo "$HOME"; }
+
+case "$1" in
+  # ---- Arquivo
+  nova-janela)
+    c="$(ativa | campo class)"
+    case "$c" in
+      kitty)                          kitty --single-instance=no & ;;
+      org.gnome.Nautilus|nautilus)    nautilus --new-window "$HOME" & ;;
+      firefox*)                       firefox --new-window & ;;
+      code-oss|code|Code)             code-oss --new-window & ;;
+      "")                             nautilus --new-window "$HOME" & ;;
+      *) if [ -f "/usr/share/applications/$c.desktop" ] || [ -f "$HOME/.local/share/applications/$c.desktop" ]; then gtk-launch "$c" & else kitty & fi ;;
+    esac ;;
+  novo-terminal)     kitty & ;;
+  pasta-pessoal)     nautilus --new-window "$HOME" & ;;
+  fechar)            D 'hl.dsp.window.close()' ;;
+  # ---- Editar
+  desfazer)          tecla -M ctrl z -m ctrl ;;
+  refazer)           tecla -M ctrl -M shift z -m shift -m ctrl ;;
+  recortar)          ctl x ;;
+  copiar)            ctl c ;;
+  colar)             ctl v ;;
+  selecionar-tudo)   tecla -M ctrl a -m ctrl ;;
+  historico)         noctalia msg panel-toggle clipboard ;;
+  emoji)             noctalia msg panel-toggle launcher /emo ;;
+  # ---- Visualizar
+  tela-cheia)        D 'hl.dsp.window.fullscreen({ mode = "fullscreen" })' ;;
+  maximizar)         D 'hl.dsp.window.fullscreen({ mode = "maximized" })' ;;
+  flutuar)           D 'hl.dsp.window.float({ action = "toggle" })' ;;
+  fixar)             [ "$(ativa | campo floating)" = "true" ] || D 'hl.dsp.window.float({ action = "set" })'
+                     D 'hl.dsp.window.pin()' ;;
+  barra)             qs -p "$HOME/.config/rice-macos/shell" ipc call barra alternar ;;
+  # ---- Ir
+  ir)                case "$2" in
+                       home) p="$HOME" ;; lixeira) p="trash:///" ;; rede) p="network:///" ;; *) p="$(dir "$2")" ;;
+                     esac
+                     nautilus --new-window "$p" & ;;
+  # ---- Janela
+  mover)             D "hl.dsp.window.move({ workspace = $2 })" ;;
+  centralizar)       [ "$(ativa | campo floating)" = "true" ] || D 'hl.dsp.window.float({ action = "set" })'
+                     D 'hl.dsp.window.center()' ;;
+  minimizar)         D 'hl.dsp.window.move({ workspace = "special:minimizadas", follow = false })' ;;
+  minimizadas)       D 'hl.dsp.workspace.toggle_special("minimizadas")' ;;
+  # ---- Central de Controle
+  espelhar)          "$HOME/.local/bin/rice-espelhar-telas" ;;
+  dnd)               noctalia msg notification-dnd-toggle ;;
+  # ---- Ajuda
+  atalhos)           qs -p "$HOME/.config/rice-macos/shell" ipc call atalhos alternar ;;
+  configuracoes)     "$HOME/.local/bin/configuracoes" ${2:+"$2"} &>/dev/null & ;;
+  relatorio)         f="$HOME/.local/share/rice-macos/docs/RELATORIO.md"
+                     [ -f "$f" ] || f="$HOME/.local/share/solus-hyper-mac/README.md"
+                     xdg-open "$f" & ;;
+  *) echo "ação desconhecida: $1" >&2; exit 1 ;;
+esac

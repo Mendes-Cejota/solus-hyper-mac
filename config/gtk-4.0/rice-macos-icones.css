@@ -1,0 +1,16 @@
+/* >>> rice-macos: ícones coloridos estilo Ajustes do macOS na barra lateral das Configurações >>>
+   Seletor da barra lateral do gnome-control-center (cc-panel-list.ui: GtkStack > GtkListBox.navigation-sidebar).
+   Aqui só o TAMANHO (26px). As cores vêm do tema de ícones ativo Colloid-Mac-Settings, que contém só os ícones
+   org.gnome.Settings-*-symbolic (exclusivos desse app) em PNG colorido e herda o resto do Colloid-Nord-Dark.
+   (O GTK4 não tem mais a propriedade -gtk-icon-theme, então o tema não pode ser trocado por CSS.)
+   Remover: apague este bloco e volte o icon-theme para Colloid-Nord-Dark. */
+stack > list.navigation-sidebar > row image {
+  -gtk-icon-size: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  margin-right: 4px;
+}
+stack > list.navigation-sidebar > row {
+  min-height: 38px;
+}
+/* <<< rice-macos <<< */

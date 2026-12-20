@@ -1,0 +1,21 @@
+#!/bin/bash
+# Configurações (estilo Ajustes do Mac) = gnome-control-center rodando dentro do Hyprland.
+#   configuracoes [painel]   ex.: wifi, bluetooth, network, sound, power, universal-access, users, aparencia
+#   (IDs do GNOME: ls /usr/share/applications/gnome-*-panel.desktop; "Aparência" = background)
+# Telas → nwg-displays (o painel do GNOME depende do Mutter). Imagem de Fundo/barra/dock → Noctalia.
+case "${1:-}" in
+    display|displays|telas)
+        exec "$HOME/.local/bin/nwg-displays" ;;
+    wallpaper|imagem-de-fundo)
+        exec noctalia msg panel-toggle wallpaper ;;
+    aparencia|appearance)
+        set -- background ;;
+    acessibilidade) set -- universal-access ;;
+    usuarios)       set -- users ;;
+    energia)        set -- power ;;
+    som)            set -- sound ;;
+    rede)           set -- network ;;
+    noctalia|dock|barra)
+        exec noctalia msg settings-toggle ;;
+esac
+exec env XDG_CURRENT_DESKTOP=GNOME gnome-control-center "$@"
